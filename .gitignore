@@ -1,0 +1,23 @@
+# Godot 4
+.godot/
+*.translation
+*.import.cache
+
+# Build outputs (upload compiled binaries to GitHub Releases instead)
+builds/
+*.apk
+*.aab
+*.idsig
+*.ipa
+*.dmg
+*.exe
+*.pck
+*.x86_64
+export/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*~

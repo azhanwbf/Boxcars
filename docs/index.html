@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOXCARS 1.0.0 — Roguelike Dice Engine-Builder</title>
+  <meta name="description" content="BOXCARS is a retro yet hyper-fluid roguelike dice-gambling engine-builder with 90 Zodiacs, 24 Nordic Runes, 21 Phoenician Tablets, 15 Starter Dice, 10 Craps Stakes, and 21 Bosses." />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <style>
+    :root {
+      --ink: #140f0d;
+      --wood-dark: #231915;
+      --wood-mid: #36251e;
+      --wood-light: #573d31;
+      --well-dark: #16110f;
+      --baize: #123626;
+      --baize-deep: #0b2218;
+      --brass: #e2a63b;
+      --brass-dark: #8f6118;
+      --brass-hi: #fad987;
+      --ivory: #efe7d4;
+      --muted: #b8a99a;
+      --oxblood: #c93a3a;
+      --jade: #289965;
+      --teal: #257e91;
+      --cyan: #4fe3ff;
+      --plum: #a855f7;
+      --western: #4fe3ff;
+      --chinese: #f87171;
+      --vedic: #e98a45;
+      --celtic: #99e550;
+      --egyptian: #f5b841;
+      --mayan: #c084fc;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(226, 166, 59, 0.12), transparent 46%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          transparent 2px,
+          transparent 6px
+        ),
+        linear-gradient(180deg, var(--baize) 0%, var(--baize-deep) 55%, var(--ink) 100%);
+      color: var(--ivory);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Tactile beveled panels matching UITheme */
+    .panel {
+      background: var(--wood-dark);
+      border: 3px solid var(--brass-dark);
+      border-bottom-width: 7px;
+      border-radius: 6px;
+      box-shadow: 0 8px 0 rgba(10, 6, 4, 0.55);
+    }
+
+    .well {
+      background: var(--well-dark);
+      border: 2px solid var(--wood-light);
+      border-top-width: 4px;
+      border-radius: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font: inherit;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 5px;
+      border: 3px solid var(--brass-dark);
+      border-bottom-width: 6px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:active { transform: translateY(2px); border-bottom-width: 3px; }
+
+    .btn-brass {
+      background: var(--brass);
+      border-color: var(--brass-dark);
+      color: var(--ink);
+    }
+
+    .btn-jade {
+      background: var(--jade);
+      border-color: #165e3d;
+      color: #faf4e6;
+    }
+
+    .btn-wood {
+      background: var(--wood-mid);
+      border-color: var(--wood-light);
+      color: var(--ivory);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 15, 13, 0.92);
+      border-bottom: 3px solid var(--brass-dark);
+      backdrop-filter: blur(6px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--brass-hi);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      font-size: 1.05rem;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      image-rendering: pixelated;
+      border: 2px solid var(--brass-dark);
+      border-radius: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover { color: var(--brass-hi); }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 42px;
+      text-align: center;
+    }
+
+    .hero-icon {
+      width: 128px;
+      height: 128px;
+      image-rendering: pixelated;
+      border: 4px solid var(--brass);
+      border-radius: 10px;
+      background: #000;
+      box-shadow: 0 10px 0 rgba(10, 6, 4, 0.65), 0 0 38px rgba(226, 166, 59, 0.28);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: #153238;
+      border: 2px solid var(--teal);
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.6rem, 7vw, 4.4rem);
+      line-height: 1.02;
+      letter-spacing: 0.12em;
+      color: var(--brass-hi);
+      text-shadow: 0 5px 0 var(--ink), 0 0 24px rgba(226, 166, 59, 0.3);
+    }
+
+    .tagline {
+      max-width: 680px;
+      margin: 14px auto 26px;
+      font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+      color: var(--ivory);
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .stat {
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--brass-hi);
+      letter-spacing: 0.04em;
+    }
+
+    .stat span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Sections */
+    section { padding: 38px 0; }
+
+    .sec-head {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .sec-head .kicker {
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 4px 0 6px;
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brass-hi);
+      text-shadow: 0 3px 0 var(--ink);
+    }
+
+    .sec-head p {
+      margin: 0 auto;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Downloads */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+    }
+
+    .dl-card {
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dl-card .plat {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--brass-hi);
+      letter-spacing: 0.06em;
+    }
+
+    .dl-card .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 2px solid var(--jade);
+      background: #103224;
+      color: #86efac;
+      margin-top: 8px;
+    }
+
+    .pill-soon {
+      border-color: var(--brass-dark);
+      background: #382714;
+      color: var(--brass-hi);
+    }
+
+    /* Worlds */
+    .worlds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .world {
+      padding: 16px 18px;
+      border-left-width: 6px;
+    }
+
+    .world h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .world p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ivory);
+    }
+
+    .world .exotic {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Features */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .feat {
+      padding: 16px;
+    }
+
+    .feat h3 {
+      margin: 0 0 6px;
+      color: var(--brass-hi);
+      font-size: 0.98rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .feat p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    /* Credits */
+    .credits-box {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 22px 24px;
+      text-align: center;
+    }
+
+    .credits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px 18px;
+      text-align: left;
+      margin: 16px 0 18px;
+    }
+
+    .credit-row {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .credit-row .role {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .credit-row .name {
+      color: var(--ivory);
+      font-weight: 800;
+    }
+
+    .pub {
+      color: var(--brass-hi);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 3px solid var(--brass-dark);
+      background: rgba(16, 11, 9, 0.95);
+      padding: 22px 0 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 26px;
+    }
+
+    footer a { color: var(--brass-hi); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <img src="icon.png" alt="BOXCARS icon" />
+        <span>BOXCARS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#downloads">Downloads</a>
+        <a href="#worlds">6 Worlds</a>
+        <a href="#features">Systems</a>
+        <a href="#credits">Credits</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <img class="hero-icon" src="icon.png" alt="BOXCARS pixel dice icon" />
+      <div><span class="badge">Final Release • v1.0.0 • Godot 4.7</span></div>
+      <h1>BOXCARS</h1>
+      <p class="tagline">
+        A retro, hyper-fluid roguelike dice-gambling engine-builder.
+        Stack <strong>90 Zodiacs</strong>, inscribe <strong>24 Nordic Runes</strong>,
+        level <strong>21 Phoenician Tablets</strong>, break <strong>21 Major Pass Bosses</strong>,
+        and shatter the <strong>e999 → NaN</strong> exponent ceiling.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-brass" href="#downloads">Download v1.0.0</a>
+        <a class="btn btn-wood" href="https://github.com/azhanwbf/boxcars/releases" target="_blank" rel="noopener">All Releases</a>
+      </div>
+
+      <div class="stats-row">
+        <div class="well stat"><strong>90</strong><span>Zodiacs</span></div>
+        <div class="well stat"><strong>24</strong><span>Nordic Runes</span></div>
+        <div class="well stat"><strong>21</strong><span>Tablets</span></div>
+        <div class="well stat"><strong>15</strong><span>Starter Dice</span></div>
+        <div class="well stat"><strong>10</strong><span>Craps Stakes</span></div>
+        <div class="well stat"><strong>21</strong><span>Bosses</span></div>
+      </div>
+    </section>
+
+    <!-- DOWNLOADS -->
+    <section id="downloads">
+      <div class="sec-head">
+        <div class="kicker">Multi-Platform Release</div>
+        <h2>Download BOXCARS 1.0.0</h2>
+        <p>Grab the latest build for your device from GitHub Releases.</p>
+      </div>
+
+      <div class="dl-grid">
+        <div class="panel dl-card">
+          <div>
+            <div class="plat">Android</div>
+            <div class="meta">APK • Touch Mode 1.5× • Haptics</div>
+            <span class="pill">Ready • v1.0.0</span>
+          </div>
+          <a class="btn btn-jade" href="https://github.com/azhanwbf/boxcars/releases/latest/download/boxcars_1.0.0.apk">Get APK</a>
+        </div>
+
+        <div class="panel dl-card">
+          <div>
+            <div class="plat">Windows</div>
+            <div class="meta">x86_64 Desktop • Executable</div>
+            <span class="pill pill-soon">Release Asset</span>
+          </div>
+          <a class="btn btn-brass" href="https://github.com/azhanwbf/boxcars/releases/latest">Windows Build</a>
+        </div>
+
+        <div class="panel dl-card">
+          <div>
+            <div class="plat">macOS</div>
+            <div class="meta">Universal (Apple Silicon + Intel)</div>
+            <span class="pill pill-soon">Release Asset</span>
+          </div>
+          <a class="btn btn-brass" href="https://github.com/azhanwbf/boxcars/releases/latest">macOS Build</a>
+        </div>
+
+        <div class="panel dl-card">
+          <div>
+            <div class="plat">Linux</div>
+            <div class="meta">x86_64 • Steam Deck Friendly</div>
+            <span class="pill pill-soon">Release Asset</span>
+          </div>
+          <a class="btn btn-brass" href="https://github.com/azhanwbf/boxcars/releases/latest">Linux Build</a>
+        </div>
+
+        <div class="panel dl-card">
+          <div>
+            <div class="plat">iOS</div>
+            <div class="meta">iPhone &amp; iPad • Safe-Area UI</div>
+            <span class="pill pill-soon">TestFlight / IPA</span>
+          </div>
+          <a class="btn btn-wood" href="https://github.com/azhanwbf/boxcars/releases/latest">iOS Info</a>
+        </div>
+      </div>
+
+      <p class="note">
+        No real-money gambling or microtransactions. 100% single-player roguelike dice strategy.
+      </p>
+    </section>
+
+    <!-- 6 WORLDS -->
+    <section id="worlds">
+      <div class="sec-head">
+        <div class="kicker">6 Color Systems + 9 Secret Exotics</div>
+        <h2>The Zodiac Pantheon</h2>
+        <p>Every world brings a distinct mechanic, shopkeeper, and hidden Exotic unlocked through secret rituals.</p>
+      </div>
+
+      <div class="worlds-grid">
+        <div class="panel world" style="border-left-color: var(--western);">
+          <h3 style="color: var(--western);">Blue — Western</h3>
+          <p>Pure multiplier &amp; compounding ×mult engines: <em>Sagittarius, Scorpio, Capricorn, Taurus, Gemini</em>.</p>
+          <div class="exotic">Secret Exotic: <strong>Ophiuchus</strong></div>
+        </div>
+        <div class="panel world" style="border-left-color: var(--chinese);">
+          <h3 style="color: var(--chinese);">Red — Chinese</h3>
+          <p>Direct dice manipulation, floors, swaps &amp; forced Doubles: <em>Dragon, Tiger, Goat, Pig, Rooster</em>.</p>
+          <div class="exotic">Secret Exotics: <strong>Four Symbols → Huanglong (4th Die!)</strong></div>
+        </div>
+        <div class="panel world" style="border-left-color: var(--vedic);">
+          <h3 style="color: var(--vedic);">Orange — Vedic</h3>
+          <p>Positional copiers, swallows &amp; recursive chains: <em>Surya, Chandra, Mangala, Rahu, Ketu, Shani</em>.</p>
+          <div class="exotic">Secret Exotic: <strong>Bhraman</strong></div>
+        </div>
+        <div class="panel world" style="border-left-color: var(--celtic);">
+          <h3 style="color: var(--celtic);">Green — Celtic</h3>
+          <p>Economy, interest, wager-savers &amp; <code>3×</code> earner amplification: <em>Ivy, Ash, Rowan, Oak, Holly</em>.</p>
+          <div class="exotic">Secret Exotic: <strong>Banshee</strong></div>
+        </div>
+        <div class="panel world" style="border-left-color: var(--egyptian);">
+          <h3 style="color: var(--egyptian);">Yellow — Egyptian</h3>
+          <p>Boss counters, dealer peeks, revives &amp; streak shields: <em>Amun, Ra, Thoth, Horus, Anubis, Isis</em>.</p>
+          <div class="exotic">Secret Exotic: <strong>Amun-Ra</strong></div>
+        </div>
+        <div class="panel world" style="border-left-color: var(--mayan);">
+          <h3 style="color: var(--mayan);">Purple — Mayan</h3>
+          <p>Phoenician Tablet scaling &amp; Nordic Rune engines: <em>Ahau, Cauac, Kan, Chuen, Etznab, Chicchan</em>.</p>
+          <div class="exotic">Secret Exotic: <strong>Hunab Ku</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="sec-head">
+        <div class="kicker">Built to Break</div>
+        <h2>Core Systems</h2>
+        <p>Handcrafted pixel art, tactile 2.5D spring-physics dice, and deep cross-system synergies.</p>
+      </div>
+
+      <div class="feat-grid">
+        <div class="panel feat">
+          <h3>6-Archetype Copy Engine</h3>
+          <p>Actions re-run conditionally (like <em>Pig</em> rerolling while still losing), streak earners advance &amp; double-pay, passives stack, generators re-fire, and copiers resolve safely without loops.</p>
+        </div>
+        <div class="panel feat">
+          <h3>24 Elder Futhark Runes</h3>
+          <p>3 Aettir (Zodiac, Tablet, Dice) with rarity odds — <strong>1/4</strong> Common, <strong>1/2</strong> Rare, <strong>1/1</strong> Mythic &amp; Exotic — doubled by <em>Chuen</em>. Grants Editions directly onto random targets.</p>
+        </div>
+        <div class="panel feat">
+          <h3>15 Dice × 10 Craps Stakes</h3>
+          <p>Unlock material &amp; special dice from <em>Ivory</em> to <em>Obsidian</em> and <em>Eclipse</em>, climb 10 cumulative Craps stakes, and chase <strong>ORION / ORION+ / ORION++</strong> mastery.</p>
+        </div>
+        <div class="panel feat">
+          <h3>21 Major Pass Bosses</h3>
+          <p>7 Heavenly Virtues, 7 Sins, 3 Cardinal Virtues, and 4 Theological crucibles — including <em>Pride</em>, <em>Justice</em>, <em>Faith</em>, and <em>Despair</em>.</p>
+        </div>
+        <div class="panel feat">
+          <h3>BigNum Beyond e999</h3>
+          <p>Scales seamlessly past <code>$9.99e999</code> into <strong>NaN</strong> while tracking a hidden internal exponent all the way up to <code>e32767</code>.</p>
+        </div>
+        <div class="panel feat">
+          <h3>Adaptive Pixel Audio &amp; UI</h3>
+          <p>Crisp nearest-neighbor pixel art, 10 specialty shopkeepers with stylized monograms, liquid-foil Exotic cards, dynamic tempo-modulated music, and safe-area mobile layout.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDITS -->
+    <section id="credits">
+      <div class="sec-head">
+        <div class="kicker">Team</div>
+        <h2>Credits</h2>
+      </div>
+
+      <div class="panel credits-box">
+        <div class="credits-grid">
+          <div class="well credit-row"><span class="role">Developed By</span><span class="name">Azhan Bhatt</span></div>
+          <div class="well credit-row"><span class="role">Game Direction &amp; Design</span><span class="name">Azhan Bhatt</span></div>
+          <div class="well credit-row"><span class="role">Programming &amp; Systems</span><span class="name">Azhan Bhatt</span></div>
+          <div class="well credit-row"><span class="role">Art Direction &amp; Pixel Art</span><span class="name">Azhan Bhatt</span></div>
+          <div class="well credit-row"><span class="role">Music &amp; Sound Design</span><span class="name">Azhan Bhatt</span></div>
+          <div class="well credit-row"><span class="role">UI &amp; Visual Effects</span><span class="name">Azhan Bhatt</span></div>
+          <div class="well credit-row"><span class="role">Testing</span><span class="name">Zahraan</span></div>
+        </div>
+        <div class="pub">Published by: Garvock Studios</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div><strong>BOXCARS v1.0.0</strong> • Published by <strong>Garvock Studios</strong></div>
+      <div style="margin-top: 6px;">
+        <a href="https://github.com/azhanwbf/boxcars" target="_blank" rel="noopener">GitHub</a>
+        &nbsp;•&nbsp;
+        <a href="https://github.com/azhanwbf/boxcars/releases" target="_blank" rel="noopener">Releases</a>
+        &nbsp;•&nbsp;
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
